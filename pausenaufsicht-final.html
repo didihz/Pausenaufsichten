@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pausenaufsicht-Planer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        h1 {
+            color: #312e81;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+        h2 {
+            color: #312e81;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        h3 {
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        p {
+            color: #374151;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        .btn {
+            width: 100%;
+            padding: 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            margin-bottom: 1rem;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-blue:hover {
+            background: #1d4ed8;
+        }
+        .btn-cyan {
+            background: #0891b2;
+            color: white;
+        }
+        .btn-cyan:hover {
+            background: #0e7490;
+        }
+        .btn-green {
+            background: #16a34a;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-green:hover {
+            background: #15803d;
+        }
+        .btn-gray {
+            background: #d1d5db;
+            color: #1f2937;
+            font-weight: bold;
+        }
+        .btn-gray:hover {
+            background: #9ca3af;
+        }
+        .btn-orange {
+            background: #ea580c;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-orange:hover {
+            background: #c2410c;
+        }
+        .btn-small {
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn-small:hover {
+            background: #2563eb;
+        }
+        .btn-disabled {
+            background: #f3f4f6;
+            color: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .btn-disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-title {
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn-subtitle {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+        .info-box {
+            background: #f0fdf4;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .info-box h3 {
+            color: #14532d;
+        }
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+        .remove-btn {
+            color: #dc2626;
+            font-weight: bold;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .remove-btn:hover {
+            color: #991b1b;
+        }
+        .day-section {
+            border: 2px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .day-header {
+            color: #312e81;
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e7ff;
+        }
+        .duty-box {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            background: #f9fafb;
+        }
+        .duty-box-title {
+            color: #1f2937;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .duty-box-info {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .teacher-tag {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        .occupied-list {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        .grid-areas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .flex-gap {
+            display: flex;
+            gap: 1rem;
+        }
+        .flex-1 {
+            flex: 1;
+        }
+        .text-link {
+            color: #4b5563;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+        }
+        .text-link:hover {
+            color: #1f2937;
+        }
+        .text-link-small {
+            color: #6b7280;
+            text-decoration: underline;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            display: block;
+        }
+        .text-link-small:hover {
+            color: #374151;
+        }
+        .success-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .highlight {
+            color: #4f46e5;
+            font-weight: bold;
+        }
+        .confirm-box {
+            background: #dbeafe;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .confirm-box h3 {
+            color: #1e3a8a;
+            margin-bottom: 1rem;
+        }
+        .confirm-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+        .confirm-item-title {
+            font-weight: bold;
+        }
+        .confirm-item-detail {
+            color: #4b5563;
+            font-size: 0.875rem;
+        }
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+        .admin-table th {
+            background: #4f46e5;
+            color: white;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: bold;
+        }
+        .admin-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .admin-table tr:hover {
+            background: #f9fafb;
+        }
+        .slot-full {
+            background: #dcfce7;
+        }
+        .slot-partial {
+            background: #fef3c7;
+        }
+        .slot-empty {
+            background: #fee2e2;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .stats-box {
+            background: #f0f9ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="app" class="card"></div>
+    </div>
+
+    <script>
+        // App State
+        let state = {
+            step: 'welcome',
+            teacherInitials: '',
+            teachingHours: null,
+            requiredDuties: 0,
+            selectedDuties: [],
+            availableSlots: {},
+            errorMessage: ''
+        };
+
+        const weekdays = [
+            { id: 'montag', name: 'Montag' },
+            { id: 'dienstag', name: 'Dienstag' },
+            { id: 'mittwoch', name: 'Mittwoch' },
+            { id: 'donnerstag', name: 'Donnerstag' },
+            { id: 'freitag', name: 'Freitag' }
+        ];
+
+        const dutyConfig = {
+            'vor-unterricht': { maxTeachers: 2, name: 'Vor Unterricht', needsArea: false },
+            'pause-1': { maxTeachers: 4, name: '1. Pause', needsArea: true },
+            'pause-2': { maxTeachers: 4, name: '2. Pause', needsArea: true }
+        };
+
+        const areas = [
+            { id: 'wc-jungen', name: 'WC Jungen' },
+            { id: 'wc-maedchen', name: 'WC Mädchen' },
+            { id: 'sportflaeche', name: 'Sportfläche' },
+            { id: 'gartenbereich', name: 'Gartenbereich' }
+        ];
+
+        function initializeSlots() {
+            const slots = {};
+            weekdays.forEach(day => {
+                slots[day.id] = {
+                    'vor-unterricht': [],
+                    'pause-1': [],
+                    'pause-2': []
+                };
+            });
+            return slots;
+        }
+
+        function getRequiredDuties(hours) {
+            if (hours === '22-28') return 3;
+            if (hours === '14-21') return 2;
+            if (hours === '8-13') return 1;
+            return 0;
+        }
+
+        function getAvailableSlotsCount(day, dutyType) {
+            const max = dutyConfig[dutyType].maxTeachers;
+            const current = state.availableSlots[day]?.[dutyType]?.length || 0;
+            return max - current;
+        }
+
+        function isDutyAvailable(day, dutyType) {
+            return getAvailableSlotsCount(day, dutyType) > 0;
+        }
+
+        function getOccupiedTeachers(day, dutyType) {
+            const slots = state.availableSlots[day]?.[dutyType] || [];
+            return slots.map(slot => slot.teacher).join(', ');
+        }
+
+        function getTotalTeachers() {
+            const teachers = new Set();
+            Object.keys(state.availableSlots).forEach(day => {
+                Object.keys(state.availableSlots[day]).forEach(dutyType => {
+                    state.availableSlots[day][dutyType].forEach(slot => {
+                        teachers.add(slot.teacher);
+                    });
+                });
+            });
+            return teachers.size;
+        }
+
+        function getTotalAssignments() {
+            let count = 0;
+            Object.keys(state.availableSlots).forEach(day => {
+                Object.keys(state.availableSlots[day]).forEach(dutyType => {
+                    count += state.availableSlots[day][dutyType].length;
+                });
+            });
+            return count;
+        }
+
+        function getAvailableSlots() {
+            let available = 0;
+            weekdays.forEach(day => {
+                Object.keys(dutyConfig).forEach(dutyType => {
+                    available += getAvailableSlotsCount(day.id, dutyType);
+                });
+            });
+            return available;
+        }
+
+        async function saveToStorage() {
+            try {
+                if (window.storage && typeof window.storage.set === 'function') {
+                    await window.storage.set('aufsicht-plaetze', JSON.stringify(state.availableSlots), true);
+                }
+            } catch (error) {
+                console.log('Speichern nicht möglich');
+            }
+        }
+
+        async function loadFromStorage() {
+            try {
+                if (window.storage && typeof window.storage.get === 'function') {
+                    const result = await window.storage.get('aufsicht-plaetze', true);
+                    if (result && result.value) {
+                        state.availableSlots = JSON.parse(result.value);
+                    } else {
+                        state.availableSlots = initializeSlots();
+                    }
+                } else {
+                    state.availableSlots = initializeSlots();
+                }
+            } catch (error) {
+                state.availableSlots = initializeSlots();
+            }
+        }
+
+        function showAdminView() {
+            state.step = 'admin';
+            render();
+        }
+
+        function handleInitialsSubmit() {
+            const input = document.getElementById('initials-input');
+            const initials = input.value.trim().toUpperCase();
+            
+            if (initials.length < 2 || initials.length > 5) {
+                state.errorMessage = 'Bitte geben Sie 2-5 Zeichen ein (z.B. ML, SMI, etc.)';
+                render();
+                return;
+            }
+            
+            state.teacherInitials = initials;
+            state.errorMessage = '';
+            state.step = 'select-hours';
+            render();
+        }
+
+        function handleHourSelection(hours) {
+            state.teachingHours = hours;
+            state.requiredDuties = getRequiredDuties(hours);
+            state.step = 'select-duties';
+            render();
+        }
+
+        function handleDutySelect(day, dutyType, area = null) {
+            state.selectedDuties.push({ day: day, type: dutyType, area: area });
+            if (state.selectedDuties.length === state.requiredDuties) {
+                state.step = 'confirm';
+            }
+            render();
+        }
+
+        function handleRemoveDuty(index) {
+            state.selectedDuties.splice(index, 1);
+            if (state.step === 'confirm') {
+                state.step = 'select-duties';
+            }
+            render();
+        }
+
+        async function handleConfirm() {
+            state.selectedDuties.forEach(duty => {
+                if (!state.availableSlots[duty.day]) {
+                    state.availableSlots[duty.day] = {
+                        'vor-unterricht': [],
+                        'pause-1': [],
+                        'pause-2': []
+                    };
+                }
+                state.availableSlots[duty.day][duty.type].push({
+                    teacher: state.teacherInitials,
+                    area: duty.area,
+                    timestamp: new Date().toISOString()
+                });
+            });
+            await saveToStorage();
+            state.step = 'success';
+            render();
+        }
+
+        function handleReset() {
+            state.step = 'welcome';
+            state.teacherInitials = '';
+            state.teachingHours = null;
+            state.requiredDuties = 0;
+            state.selectedDuties = [];
+            state.errorMessage = '';
+            render();
+        }
+
+        async function handleResetAll() {
+            if (confirm('Möchten Sie wirklich alle Aufsichten zurücksetzen?')) {
+                state.availableSlots = initializeSlots();
+                await saveToStorage();
+                handleReset();
+            }
+        }
+
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+            
+            const overviewData = [
+                ['PAUSENAUFSICHTSPLAN'],
+                [''],
+                ['Tag', 'Aufsicht', 'Belegt', 'Max', 'Lehrer']
+            ];
+
+            weekdays.forEach(day => {
+                Object.keys(dutyConfig).forEach(dutyType => {
+                    const config = dutyConfig[dutyType];
+                    const slots = state.availableSlots[day.id]?.[dutyType] || [];
+                    const max = config.maxTeachers;
+                    
+                    let teachersList = '';
+                    if (slots.length === 0) {
+                        teachersList = '-';
+                    } else {
+                        teachersList = slots.map(slot => {
+                            let text = slot.teacher;
+                            if (slot.area) {
+                                const areaName = areas.find(a => a.id === slot.area)?.name;
+                                text += ` (${areaName})`;
+                            }
+                            return text;
+                        }).join(', ');
+                    }
+                    
+                    overviewData.push([
+                        day.name,
+                        config.name,
+                        slots.length,
+                        max,
+                        teachersList
+                    ]);
+                });
+            });
+
+            const wsOverview = XLSX.utils.aoa_to_sheet(overviewData);
+            wsOverview['!cols'] = [
+                { wch: 15 },
+                { wch: 20 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 50 }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, wsOverview, 'Übersicht');
+
+            weekdays.forEach(day => {
+                const dayData = [
+                    [day.name.toUpperCase()],
+                    [''],
+                    ['Aufsicht', 'Lehrer', 'Bereich']
+                ];
+
+                Object.keys(dutyConfig).forEach(dutyType => {
+                    const config = dutyConfig[dutyType];
+                    const slots = state.availableSlots[day.id]?.[dutyType] || [];
+                    
+                    dayData.push([config.name, '', '']);
+                    
+                    if (slots.length === 0) {
+                        dayData.push(['', '-', '']);
+                    } else {
+                        slots.forEach(slot => {
+                            const areaName = slot.area ? areas.find(a => a.id === slot.area)?.name : '-';
+                            dayData.push(['', slot.teacher, areaName]);
+                        });
+                    }
+                    
+                    dayData.push(['', '', '']);
+                });
+
+                const wsDayDetail = XLSX.utils.aoa_to_sheet(dayData);
+                wsDayDetail['!cols'] = [
+                    { wch: 20 },
+                    { wch: 15 },
+                    { wch: 20 }
+                ];
+                
+                XLSX.utils.book_append_sheet(wb, wsDayDetail, day.name);
+            });
+
+            const teacherMap = {};
+            Object.keys(state.availableSlots).forEach(day => {
+                Object.keys(state.availableSlots[day]).forEach(dutyType => {
+                    state.availableSlots[day][dutyType].forEach(slot => {
+                        if (!teacherMap[slot.teacher]) {
+                            teacherMap[slot.teacher] = [];
+                        }
+                        const dayName = weekdays.find(d => d.id === day)?.name;
+                        const dutyName = dutyConfig[dutyType].name;
+                        const areaName = slot.area ? areas.find(a => a.id === slot.area)?.name : '';
+                        teacherMap[slot.teacher].push({
+                            day: dayName,
+                            duty: dutyName,
+                            area: areaName
+                        });
+                    });
+                });
+            });
+
+            const teacherData = [
+                ['LEHRER-ÜBERSICHT'],
+                [''],
+                ['Lehrer', 'Anzahl', 'Details']
+            ];
+
+            Object.keys(teacherMap).sort().forEach(teacher => {
+                const duties = teacherMap[teacher];
+                const details = duties.map(d => 
+                    `${d.day}: ${d.duty}${d.area ? ' (' + d.area + ')' : ''}`
+                ).join('; ');
+                
+                teacherData.push([teacher, duties.length, details]);
+            });
+
+            const wsTeacher = XLSX.utils.aoa_to_sheet(teacherData);
+            wsTeacher['!cols'] = [
+                { wch: 15 },
+                { wch: 10 },
+                { wch: 60 }
+            ];
+            
+            XLSX.utils.book_append_sheet(wb, wsTeacher, 'Lehrer');
+
+            XLSX.writeFile(wb, 'Pausenaufsichten.xlsx');
+        }
+
+        function exportToText() {
+            let text = 'PAUSENAUFSICHTSPLAN\n';
+            text += '='.repeat(50) + '\n\n';
+            
+            weekdays.forEach(day => {
+                text += `${day.name.toUpperCase()}\n`;
+                text += '-'.repeat(50) + '\n';
+                
+                Object.keys(dutyConfig).forEach(dutyType => {
+                    const config = dutyConfig[dutyType];
+                    const slots = state.availableSlots[day.id]?.[dutyType] || [];
+                    const max = config.maxTeachers;
+                    
+                    text += `\n${config.name} (${slots.length}/${max}):\n`;
+                    
+                    if (slots.length === 0) {
+                        text += '  Noch keine Eintragungen\n';
+                    } else {
+                        slots.forEach(slot => {
+                            text += `  - ${slot.teacher}`;
+                            if (slot.area) {
+                                const areaName = areas.find(a => a.id === slot.area)?.name;
+                                text += ` (${areaName})`;
+                            }
+                            text += '\n';
+                        });
+                    }
+                });
+                
+                text += '\n';
+            });
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Pausenaufsichten.txt';
+            a.click();
+        }
+
+        function renderWelcome() {
+            return `
+                <h1>Pausenaufsicht-Planer</h1>
+                <p>Willkommen! Bitte geben Sie Ihr Kürzel ein:</p>
+                
+                <div class="input-group">
+                    <label for="initials-input">Lehrer-Kürzel (z.B. ML, SMI, KRA)</label>
+                    <input 
+                        type="text" 
+                        id="initials-input" 
+                        placeholder="Ihr Kürzel" 
+                        maxlength="5"
+                        onkeypress="if(event.key === 'Enter') handleInitialsSubmit()"
+                    >
+                    ${state.errorMessage ? `<div class="error-message">${state.errorMessage}</div>` : ''}
+                </div>
+
+                <button onclick="handleInitialsSubmit()" class="btn btn-primary">
+                    <div class="btn-title">Weiter</div>
+                </button>
+
+                <button onclick="showAdminView()" class="btn btn-orange">
+                    <div class="btn-title">👤 Admin-Ansicht</div>
+                    <div class="btn-subtitle">Alle Aufsichten einsehen</div>
+                </button>
+
+                <button onclick="handleResetAll()" class="text-link-small">
+                    Alle Aufsichten zurücksetzen (Admin)
+                </button>
+            `;
+        }
+
+        function renderSelectHours() {
+            return `
+                <h1>Pausenaufsicht-Planer</h1>
+                <p>Hallo <strong>${state.teacherInitials}</strong>! Bitte wählen Sie Ihre wöchentliche Unterrichtsstundenzahl:</p>
+                
+                <button onclick="handleHourSelection('22-28')" class="btn btn-primary">
+                    <div class="btn-title">22-28 Stunden</div>
+                    <div class="btn-subtitle">→ 3 Aufsichten erforderlich</div>
+                </button>
+                
+                <button onclick="handleHourSelection('14-21')" class="btn btn-blue">
+                    <div class="btn-title">14-21 Stunden</div>
+                    <div class="btn-subtitle">→ 2 Aufsichten erforderlich</div>
+                </button>
+                
+                <button onclick="handleHourSelection('8-13')" class="btn btn-cyan">
+                    <div class="btn-title">8-13 Stunden</div>
+                    <div class="btn-subtitle">→ 1 Aufsicht erforderlich</div>
+                </button>
+
+                <button onclick="handleReset()" class="text-link">← Zurück</button>
+            `;
+        }
+
+        function renderSelectDuties() {
+            const remainingDuties = state.requiredDuties - state.selectedDuties.length;
+            let html = `
+                <h1>Aufsichten auswählen</h1>
+                <p>Lehrer: <strong>${state.teacherInitials}</strong> | Unterrichtsstunden: <strong>${state.teachingHours}</strong></p>
+                <p>Noch zu wählen: <span class="highlight">${remainingDuties} von ${state.requiredDuties} Aufsichten</span></p>
+            `;
+
+            if (state.selectedDuties.length > 0) {
+                html += '<div class="info-box"><h3>Ihre Auswahl:</h3>';
+                state.selectedDuties.forEach((duty, index) => {
+                    const dayName = weekdays.find(d => d.id === duty.day)?.name;
+                    const areaName = duty.area ? areas.find(a => a.id === duty.area)?.name : '';
+                    html += `
+                        <div class="selected-item">
+                            <span><strong>${dayName}</strong> - ${dutyConfig[duty.type].name}${areaName ? ' - ' + areaName : ''}</span>
+                            <button onclick="handleRemoveDuty(${index})" class="remove-btn">✕</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            weekdays.forEach(day => {
+                html += `<div class="day-section">
+                    <div class="day-header">${day.name}</div>`;
+
+                Object.keys(dutyConfig).forEach(dutyType => {
+                    const available = getAvailableSlotsCount(day.id, dutyType);
+                    const isAvailable = isDutyAvailable(day.id, dutyType);
+                    const config = dutyConfig[dutyType];
+                    const occupiedTeachers = getOccupiedTeachers(day.id, dutyType);
+
+                    if (!isAvailable) {
+                        html += `
+                            <div class="duty-box" style="opacity: 0.5;">
+                                <div class="duty-box-title">${config.name}</div>
+                                <div class="duty-box-info">Keine Plätze mehr verfügbar (0/${config.maxTeachers})</div>
+                                ${occupiedTeachers ? `<div class="occupied-list">Besetzt: ${occupiedTeachers}</div>` : ''}
+                            </div>
+                        `;
+                    } else if (!config.needsArea) {
+                        html += `
+                            <div class="duty-box">
+                                <button onclick="handleDutySelect('${day.id}', '${dutyType}')" class="btn btn-primary" style="margin: 0;">
+                                    <div class="btn-title" style="font-size: 1rem; margin-bottom: 0.25rem;">${config.name}</div>
+                                    <div class="btn-subtitle" style="font-size: 0.8rem;">Verfügbare Plätze: ${available}/${config.maxTeachers}</div>
+                                </button>
+                                ${occupiedTeachers ? `<div class="occupied-list" style="margin-top: 0.5rem;">Bereits eingetragen: ${occupiedTeachers}</div>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="duty-box">
+                                <div class="duty-box-title">${config.name}</div>
+                                <div class="duty-box-info">Verfügbare Plätze: ${available}/${config.maxTeachers}</div>
+                                ${occupiedTeachers ? `<div class="occupied-list">Bereits eingetragen: ${occupiedTeachers}</div>` : ''}
+                                <div class="grid-areas">
+                        `;
+                        areas.forEach(area => {
+                            html += `
+                                <button onclick="handleDutySelect('${day.id}', '${dutyType}', '${area.id}')" class="btn btn-small" style="margin: 0;">
+                                    ${area.name}
+                                </button>
+                            `;
+                        });
+                        html += '</div></div>';
+                    }
+                });
+
+                html += '</div>';
+            });
+
+            html += '<button onclick="handleReset()" class="text-link">← Zurück zur Startseite</button>';
+            return html;
+        }
+
+        function renderConfirm() {
+            let html = `
+                <h1>Auswahl bestätigen</h1>
+                <div class="confirm-box">
+                    <h3>Ihre Aufsichten (${state.teacherInitials}):</h3>
+            `;
+
+            state.selectedDuties.forEach(duty => {
+                const dayName = weekdays.find(d => d.id === duty.day)?.name;
+                const areaName = duty.area ? areas.find(a => a.id === duty.area)?.name : '';
+                html += `
+                    <div class="confirm-item">
+                        <div class="confirm-item-title"><strong>${dayName}</strong> - ${dutyConfig[duty.type].name}</div>
+                        ${areaName ? `<div class="confirm-item-detail">Bereich: ${areaName}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+                <div class="flex-gap">
+                    <button onclick="handleConfirm()" class="btn btn-green flex-1">Bestätigen</button>
+                    <button onclick="state.step='select-duties'; render();" class="btn btn-gray flex-1">Zurück</button>
+                </div>
+            `;
+            return html;
+        }
+
+        function renderSuccess() {
+            let html = `
+                <div class="text-center">
+                    <div class="success-icon">✅</div>
+                    <h1 style="color: #16a34a;">Erfolgreich gespeichert!</h1>
+                    <p>Ihre Pausenaufsichten wurden erfolgreich eingetragen, <strong>${state.teacherInitials}</strong>.</p>
+                </div>
+                
+                <div class="info-box" style="text-align: left;">
+                    <h3>Ihre Aufsichten:</h3>
+            `;
+
+            state.selectedDuties.forEach(duty => {
+                const dayName = weekdays.find(d => d.id === duty.day)?.name;
+                const areaName = duty.area ? areas.find(a => a.id === duty.area)?.name : '';
+                html += `
+                    <div class="confirm-item">
+                        <div class="confirm-item-title"><strong>${dayName}</strong> - ${dutyConfig[duty.type].name}</div>
+                        ${areaName ? `<div class="confirm-item-detail">Bereich: ${areaName}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+                <button onclick="handleReset()" class="btn btn-primary">Weitere Aufsicht eintragen</button>
+            `;
+            return html;
+        }
+
+        function renderAdmin() {
+            const totalTeachers = getTotalTeachers();
+            const totalAssignments = getTotalAssignments();
+            const availableSlots = getAvailableSlots();
+            const totalSlots = weekdays.length * Object.keys(dutyConfig).reduce((sum, key) => sum + dutyConfig[key].maxTeachers, 0);
+            
+            let html = `
+                <div class="admin-header">
+                    <h1>👤 Admin-Übersicht</h1>
+                    <button onclick="handleReset()" class="btn btn-gray" style="width: auto; padding: 0.75rem 1.5rem; margin: 0;">
+                        Zurück
+                    </button>
+                </div>
+
+                <div class="stats-box">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">${totalTeachers}</div>
+                            <div class="stat-label">Lehrer eingetragen</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${totalAssignments}/${totalSlots}</div>
+                            <div class="stat-label">Plätze belegt</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${availableSlots}</div>
+                            <div class="stat-label">Plätze noch frei</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-gap" style="margin-bottom: 2rem;">
+                    <button onclick="exportToExcel()" class="btn btn-green flex-1">
+                        <div class="btn-title">📊 Als Excel exportieren</div>
+                    </button>
+                    <button onclick="exportToText()" class="btn btn-blue flex-1">
+                        <div class="btn-title">📄 Als Text exportieren</div>
+                    </button>
+                </div>
+
+                <h2>Wochenübersicht</h2>
+            `;
+
+            weekdays.forEach(day => {
+                html += `
+                    <div class="day-section">
+                        <div class="day-header">${day.name}</div>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">Aufsicht</th>
+                                    <th style="width: 15%;">Plätze</th>
+                                    <th style="width: 60%;">Eingetragene Lehrer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                Object.keys(dutyConfig).forEach(dutyType => {
+                    const config = dutyConfig[dutyType];
+                    const slots = state.availableSlots[day.id]?.[dutyType] || [];
+                    const max = config.maxTeachers;
+                    const occupied = slots.length;
+                    
+                    let statusClass = '';
+                    if (occupied === max) statusClass = 'slot-full';
+                    else if (occupied > 0) statusClass = 'slot-partial';
+                    else statusClass = 'slot-empty';
+
+                    html += `
+                        <tr class="${statusClass}">
+                            <td><strong>${config.name}</strong></td>
+                            <td>${occupied}/${max}</td>
+                            <td>
+                    `;
+
+                    if (slots.length === 0) {
+                        html += '<em style="color: #9ca3af;">Noch keine Eintragungen</em>';
+                    } else {
+                        slots.forEach(slot => {
+                            html += `<span class="teacher-tag">${slot.teacher}`;
+                            if (slot.area) {
+                                const areaName = areas.find(a => a.id === slot.area)?.name;
+                                html += ` - ${areaName}`;
+                            }
+                            html += '</span>';
+                        });
+                    }
+
+                    html += '</td></tr>';
+                });
+
+                html += '</tbody></table></div>';
+            });
+
+            html += `
+                <div style="margin-top: 2rem;">
+                    <button onclick="handleResetAll()" class="btn btn-gray">
+                        <div class="btn-title">🗑️ Alle Aufsichten zurücksetzen</div>
+                    </button>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            let html = '';
+
+            switch(state.step) {
+                case 'welcome':
+                    html = renderWelcome();
+                    break;
+                case 'select-hours':
+                    html = renderSelectHours();
+                    break;
+                case 'select-duties':
+                    html = renderSelectDuties();
+                    break;
+                case 'confirm':
+                    html = renderConfirm();
+                    break;
+                case 'success':
+                    html = renderSuccess();
+                    break;
+                case 'admin':
+                    html = renderAdmin();
+                    break;
+            }
+
+            app.innerHTML = html;
+            
+            if (state.step === 'welcome') {
+                setTimeout(() => {
+                    const input = document.getElementById('initials-input');
+                    if (input) input.focus();
+                }, 100);
+            }
+        }
+
+        async function init() {
+            await loadFromStorage();
+            render();
+        }
+
+        init();
+    </script>
+</body>
+</html>
